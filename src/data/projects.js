@@ -24,11 +24,11 @@ import medullaFinalResults from "../assets/medulla/final-results.png";
 import medullaIoTimeCdf from "../assets/medulla/io-time-cdf.png";
 import medullaIoVolumePerDay from "../assets/medulla/io-volume-per-day.png";
 import medullaRedundantReads from "../assets/medulla/redundant-reads.png";
-import quantisationBenchmarkBattery from "../assets/quantisation/benchmark-battery.png";
-import quantisationBootstrapCis from "../assets/quantisation/bootstrap-cis.png";
-import quantisationNewModelsScale from "../assets/quantisation/new-models-scale.png";
-import quantisationPareto from "../assets/quantisation/pareto-real-quantizers.png";
-import quantisationSignDial from "../assets/quantisation/sign-randomization-dial.png";
+import quantisationCrestFactor from "../assets/quantisation/crest-factor-deadzone.png";
+import quantisationFullWidthFix from "../assets/quantisation/full-width-fix.png";
+import quantisationPerplexityVsTriviaQA from "../assets/quantisation/perplexity-vs-triviaqa.png";
+import quantisationQuestionsLost from "../assets/quantisation/questions-lost.png";
+import quantisationSetupRegimes from "../assets/quantisation/setup-regimes.png";
 
 // Full write-ups for the projects that get a dedicated page, in the same
 // shape for every project: a meta header (title/authors/venue/links/summary)
@@ -804,51 +804,102 @@ logits = model(input_ids)`,
   },
 
   "perplexity-cost-quantisation": {
-    title: "Perplexity Cost Understates What Activation Quantisation Breaks",
-    authors: "Anish Sathyanarayanan",
-    venue: "Under review @ ICLR'27",
+    title: "Perplexity Ranks Activation Quantisers but Understates What They Remove",
+    authors: [
+      { name: "Anish Sathyanarayanan", sup: 1 },
+      { name: "Min Xu", href: "https://xulabs.github.io/", sup: 2 },
+    ],
+    affiliations:
+      "¹ Birla Institute of Technology and Science, Goa · ² Carnegie Mellon University",
+    accepted: true,
+    venue: "GSAI @ NeurIPS'26 · Under review @ [TMLR](https://jmlr.org/tmlr/)",
     summary:
-      "A quantiser is judged by its average perplexity cost, but a capability that fires on a small fraction of tokens can collapse while that average barely moves. Behavioural probes catch what perplexity can't.",
+      "Perplexity gets the order of 4-bit activation quantisers right but the size of their damage wrong: what they remove first is long-tail knowledge and in-context retrieval. The input's crest factor shows when the ranking can be trusted, and a full-width Hadamard closes a gap that block rotation leaves in 10 of 42 popular open models.",
     teaser: {
-      src: quantisationPareto,
-      alt: "Pareto curve of induction retained versus perplexity for six quantisation arms on pythia-1.4b: uniform and rotated activation quantisation, plus GPTQ, AWQ and SmoothQuant, with QuaRot's Hadamard rotation dominating every other arm",
+      src: quantisationPerplexityVsTriviaQA,
+      alt: "Scatter of change in closed-book TriviaQA accuracy against change in WikiText-2 cross-entropy for every A4/A6 setting on four models. On Llama-3.2-3B, matched Gaussian noise has the same perplexity as the real A4 error but 3.1 times the TriviaQA loss; on Qwen3-1.7B an unrotated A6 model is 0.05 nats from a rotated A4 model but 0.11 lower on TriviaQA. Inset: the best A4 setting loses 48% of known questions no other model knows, against 10% of those all three others know.",
     },
     links: [
-      {
-        label: "paper",
-        href: "https://drive.google.com/file/d/1mnzDg9Im5STuhsdPM3JTW1I8JC8UqF7l/view?usp=sharing",
-      },
+      { label: "arXiv", href: "https://arxiv.org/abs/2609.23125" },
+      { label: "paper", href: "https://arxiv.org/pdf/2609.23125" },
+      { label: "TMLR", href: "https://jmlr.org/tmlr/" },
     ],
     body: [
       {
         type: "p",
-        text: "A quantiser is judged by its average cost — an expectation over tokens. A capability that only fires on a small fraction of tokens can break while that expectation barely moves. This paper attaches three behavioural probes and a matched control to activation quantisation, then tests whether what the probes find generalises to quantisers and a model scale it wasn't tuned on.",
+        text: "Four-bit activation quantisation of language models is usually tuned and compared by perplexity, today mostly after an orthogonal rotation (QuaRot, SpinQuant, FlatQuant) that spreads out activation outliers. This paper asks what perplexity gets right about these quantisers, and what it gets wrong.",
       },
       {
         type: "quote",
-        text: "Perplexity ranks methods reliably... It does not, however, indicate which capability survives, because the probes do not fail together.",
+        text: "Perplexity gets the order right and the size wrong.",
+      },
+      {
+        type: "list",
+        items: [
+          "**Order right, size wrong.** Across four models, perplexity ranks 33 of 34 pairs of settings correctly by closed-book QA loss, better than a random-token retrieval probe (27 of 34). But a 6–16% rise in perplexity comes with a 10–23% drop in QA accuracy, and the lost facts are mostly rare ones.",
+          "**The ranking holds only while the error acts like noise.** Without rotation, the rounding deadzone deletes part of the signal, and that hurts in-context retrieval far more than noise of the same size would. The crest factor of the quantiser's input (its peak-to-average ratio) separates the two regimes.",
+          "**Block rotation leaves a gap, and there is a cheap fix.** Rotating in blocks, the usual workaround when a width has no ready-made Hadamard matrix, can leave outliers behind. 10 of 42 popular open models have such a width. A full-width Hadamard exists for every one, costs about the same, and on Qwen3-4B halves the closed-book TriviaQA loss (0.112 to 0.060, over three rotation seeds).",
+        ],
       },
       { type: "h2", text: "Setup" },
       {
-        type: "p",
-        text: "12 models across four families — Pythia 70M to 12B, GPT-2 small, Gemma-2 2B/9B, and Qwen3 1.7B/8B — tested on 128-token OpenWebText sequences at three relative depths. A forward hook replaces the residual stream at one block with a perturbed copy: symmetric uniform quantisation with a scale shared per tensor, per channel, or per token. The matched control swaps in zero-mean Gaussian noise with the same per-channel second moment, isolating the *structure* of the quantisation error from its *size*.",
+        type: "figure",
+        src: quantisationSetupRegimes,
+        alt: "Schematic: text goes through a frozen LLM in which every linear input is optionally rotated by a Hadamard matrix H, then quantised by Q. Right: three regimes by crest factor — no rotation (crest 7–47, error deletes signal), block rotation (crest about 7, outliers survive), full rotation (crest 3.5–3.9, error acts like noise).",
+        caption:
+          "Part I quantises the residual stream at one block of 12 models; Part II quantises every linear-layer input of 5 models end to end, with or without a random Hadamard rotation. How spiky the input is — its crest factor — decides which regime the error falls in.",
       },
       {
         type: "p",
-        text: "Three random-token probes avoid letting the model fall back on a language prior: local copying (**induction**), copying across a span, and **retrieval** of a value bound to a key. If quantisation error were just noise, it would cost the same as matched Gaussian noise of the same size. To second order it should:",
+        text: "The default quantiser is per-token symmetric round-to-nearest with clipping ratio $\\alpha$, so a single outlier sets the step size for every other coordinate in the token:",
       },
       {
         type: "eq",
-        tex: "\\Delta\\mathcal{L} \\approx \\sum_j F_j\\,\\varepsilon_j^2, \\qquad F_j = \\mathbb{E}\\!\\left[\\left(\\frac{\\partial \\mathcal{L}}{\\partial h_j}\\right)^{\\!2}\\right]",
+        tex: "Q(h)_j = s \\cdot \\mathrm{clip}\\!\\left(\\mathrm{round}(h_j / s),\\, -q_{\\max},\\, q_{\\max}\\right), \\qquad s = \\frac{\\alpha \\max_j |h_j|}{q_{\\max}}, \\quad q_{\\max} = 2^{b-1} - 1",
       },
       {
         type: "p",
-        text: "where $\\varepsilon = Q(h) - h$ is the quantisation error. Whether quantisation and matched noise actually diverge in practice is the question the rest of the paper answers.",
+        text: "If the error $\\varepsilon = Q(h) - h$ behaved like ordinary noise, a second-order expansion says its cost depends only on its size per coordinate, $\\Delta\\mathcal{L} \\approx \\sum_j F_j \\varepsilon_j^2$. Two controls test that: **matched Gaussian noise** with the same per-coordinate power, and **sign-randomised error** that keeps every $|\\varepsilon_j|$ and flips signs at random. The error is also split exactly into a deadzone part (values below half a step, rounded to zero), a grid part, and a clip part. Damage is measured both as perplexity and on natural tasks — closed-book TriviaQA and NQ-Open, CoQA, DROP, six LongBench QA tasks, lm-eval suites and RULER — plus random-token induction and retrieval probes.",
       },
-      { type: "h2", text: "Quantisation is not noise-like" },
+      { type: "h2", text: "Perplexity ranks quantisers but understates what they remove" },
       {
         type: "p",
-        text: "At three bits, quantisation keeps almost none of either probe; matched Gaussian noise of the same size keeps most of both. Randomising only the *signs* of the quantisation error, holding each magnitude fixed, reproduces the noise-like numbers rather than the quantised ones — the damage is carried by the sign pattern, not the error size.",
+        text: "Every quantised setting loses closed-book QA on every model, including the best-tuned ones. At the clipping ratio perplexity picks, perplexity rises by 6–16% while TriviaQA falls by 10–17% and NQ-Open by 11–22% (relative). Within a model, though, the order is right: the setting with the larger perplexity increase also loses more closed-book QA in 33 of 34 pairs.",
+      },
+      {
+        type: "table",
+        headers: ["Model", "Setting", "Perplexity", "TriviaQA", "NQ-Open", "LongBench"],
+        rows: [
+          ["Llama-3.2-3B", "full precision", "7.81", "0.562", "0.215", "0.288"],
+          ["", "tuned (α = 0.70)", "8.36", "−0.059", "−0.033", "−0.022"],
+          ["", "matched Gaussian (α = 1)", "8.94", "−0.361", "−0.105", "–"],
+          ["Qwen3-1.7B", "full precision", "9.39", "0.355", "0.144", "0.297"],
+          ["", "tuned (α = 0.70)", "10.86", "−0.059", "−0.031", "−0.033"],
+          ["", "A6, no rotation", "14.98", "−0.230", "−0.090", "−0.115"],
+          ["Qwen3-4B", "full precision", "7.90", "0.473", "0.224", "0.343"],
+          ["", "tuned, block rotation (α = 0.60)", "10.29", "−0.124", "−0.083", "−0.057"],
+          ["", "**full-width Hadamard (α = 0.70)**", "**8.67**", "**−0.062**", "**−0.051**", "−0.050"],
+        ],
+      },
+      {
+        type: "callout",
+        text: "Selected rows of Table 1. Full-precision rows give the score; other rows the paired difference from full precision (rotation seed 0). On Llama-3.2-3B, matched Gaussian noise sits 0.1 perplexity from the real α = 1 error (8.84) yet loses three times as much TriviaQA.",
+      },
+      {
+        type: "figure",
+        src: quantisationQuestionsLost,
+        alt: "Three panels. (a) Share of full-precision-correct questions lost by each model's best A4 setting, falling from about 0.4–0.5 when no other model answers the question to under 0.1 when all three do. (b) The same for several Llama-3.2-3B settings, with Gaussian noise highest. (c) Questions lost versus gained: 150/58, 140/50, 164/51, 139/44.",
+        caption:
+          "Knowledge is removed, not reshuffled. Each model's best A4 setting loses 139–164 of the 2000 questions and gains only 44–58. A fact no other model knows is lost 43–51% of the time; one all three others know, 6–9%. Different quantisers lose largely the same questions — and noise of the same size hits the same long tail.",
+      },
+      {
+        type: "p",
+        text: "This is not just the model's own confidence: within each quartile of the model's own answer probability, the best A4 setting still loses 38–56% of answered questions no other model knows, against 9–12% of those all three know. In a logistic regression with model and dataset fixed effects, each extra model that knows the answer multiplies the odds of losing it by 0.46. Perplexity on running text is dominated by common patterns, which is why it is the measure least sensitive to this damage.",
+      },
+      { type: "h2", text: "When the order breaks: deleted signal is not noise" },
+      {
+        type: "p",
+        text: "In a controlled study that quantises the residual stream at one block of 12 models (Pythia 70M–12B, GPT-2, Gemma-2 2B/9B, Qwen3 1.7B/8B), matched noise and sign-randomised error both leave far more of the model's in-context abilities intact than the real error does.",
       },
       {
         type: "table",
@@ -863,136 +914,115 @@ logits = model(input_ids)`,
       },
       {
         type: "callout",
-        text: "Fraction of intact accuracy retained, median over model families at three relative depths. Intact accuracy is 0.954–0.987 for the two copying probes; retrieval is the most fragile probe throughout.",
+        text: "Part I: fraction of intact accuracy retained, median over model families at three relative depths. Same-size perturbations of the same activation leave very different abilities intact.",
+      },
+      {
+        type: "p",
+        text: "The reason is the quantiser's deadzone: values below half a step round to zero, so part of the signal is deleted in a coordinated way. In the deployed setting, the crest factor of each linear input separates the regimes. Unrotated inputs are very spiky (crest 7.5–47.2, excess kurtosis up to 1138); 93–98% of the down-projection input's values fall in the deadzone, carrying 19–31% of its energy, and the deadzone part alone reproduces all of the real error's retrieval damage at 4 bits. After a full Hadamard rotation every input sits at the Gaussian value (crest 3.5–3.9), the deadzone carries only 0.5% of the energy, and matched noise reproduces most or all of the damage.",
+      },
+      { type: "h3", text: "Watch the deadzone" },
+      {
+        type: "p",
+        text: "A toy token of width 256 with a few outlier channels, all in one 16-wide block. Switch the rotation, then quantise it per token with round-to-nearest. Bars that fall inside the grey deadzone are rounded to zero (red). The full-width rotation is the only one that spreads the outlier block across every coordinate.",
+      },
+      { type: "quantiser" },
+      {
+        type: "figure",
+        src: quantisationCrestFactor,
+        alt: "(a) Distribution of crest factor over every linear input of five models: full Hadamard tightly at about 4, block rotation around 5–10, no rotation spread from about 7 to over 50. (b) One Qwen3-4B down-projection token in units of the A4 step: no rotation puts 95% of values and 40.1% of energy in the deadzone, block Hadamard 29% and 1.2%, full Hadamard 22% and 0.6%.",
+        caption:
+          "Rotation makes linear inputs Gaussian, except where it is only block-diagonal. The grey band is the A4 deadzone, |x| < Δ/2.",
+      },
+      {
+        type: "p",
+        text: "After a full rotation the error's size matters more than its bias, and perplexity becomes a sound tuning signal. Stochastic rounding, which removes bias but roughly doubles error power, is worse on every model and seed. The clipping ratio perplexity picks matches the retrieval-optimal ratio within the confidence interval on three of four models; leaving α = 1 gives up 0.018–0.082 of retrieval accuracy.",
+      },
+      { type: "h2", text: "A gap in partial rotation, and a cheap fix" },
+      {
+        type: "p",
+        text: "QuaRot builds Hadamard matrices of width $K \\cdot 2^m$ only for a short list of stored $K$, and its reference code rejects other widths. The obvious workaround — also exposed by llm-compressor's SpinQuant and QuIP rotations — is to rotate in smaller blocks: Qwen3-4B's down-projection input (width 9728) becomes 19 independent blocks of 512. Under that block rotation the input stays heavy-tailed (crest 6.98, against 3.5–3.9 for every fully rotated input), its 4-bit error power is three to four times larger, and quantising this one input alone raises perplexity from 7.35 to 10.3.",
+      },
+      {
+        type: "p",
+        text: "Yet a full-width Hadamard of the same Kronecker kind QuaRot already uses exists for this width. Since $9728 = 76 \\cdot 128$, Paley's second construction gives $H_{76}$ (prime $q = 37$), and:",
+      },
+      {
+        type: "eq",
+        tex: "H_{9728} = H_{76} \\otimes H_{128}, \\qquad x \\mapsto H_{76}^{\\top} X H_{128}, \\quad X \\in \\mathbb{R}^{76 \\times 128}",
       },
       {
         type: "figure",
-        src: quantisationSignDial,
-        alt: "Line chart of induction and retrieval capability retained as the fraction of quantisation-error signs randomised increases from 0 to 100%, both curves converging to the matched-Gaussian-control level at 100%",
+        src: quantisationFullWidthFix,
+        alt: "(a) Block rotation keeps an outlier's peak inside its 512-wide block; the full-width rotation, two small matmuls on a 76×128 view, spreads it over all 9728 values. (b) Crest factor per layer: block 4.5–10.6 with 2.57% of energy in the deadzone, full width 3.4–4.0 with 0.55%. (c) TriviaQA loss 0.124 versus 0.062; in-context recall 0.729 versus 0.816 (full precision 0.831); rotation time per matmul 0.23 versus 0.22 at 2048 tokens and 0.68 versus 1.05 at one token.",
         caption:
-          "Turning the sign-randomisation dial from 0% to 100% smoothly recovers the matched-noise control level for both probes — direct evidence that a coordinate-aligned sign pattern, not error magnitude, is what quantisation breaks.",
+          "The full-width fix on Qwen3-4B's down-projection input. It applies as two small matmuls, costs about the same as the block rotation from 256 tokens up, halves the TriviaQA loss, and brings in-context recall to within 0.02 of full precision.",
       },
-      { type: "h2", text: "Perplexity doesn't say which capability survives" },
       {
         type: "p",
-        text: "Over 780 within-model comparisons between deployable arms, the arm perplexity prefers keeps less induction in only 2.1% of cases and less retrieval in only 4.0% — perplexity ranks methods almost the same way the probes do. But ranking is not calibration: where perplexity has risen by a factor of 1.2–1.5, induction still keeps 0.959 of its intact accuracy while retrieval has already fallen to 0.554.",
+        text: "Over three rotation seeds, the full-width rotation lowers Qwen3-4B's closed-book TriviaQA loss from 0.112 to 0.060 (a difference of 0.052 [0.036, 0.068], resolved on each seed) and NQ-Open from 0.072 to 0.056. A learned SpinQuant-style rotation of the other inputs does not make it unnecessary.",
+      },
+      {
+        type: "p",
+        text: "**The width gap is common.** In the public configurations of 42 popular open models, 10 have at least one linear-input width QuaRot cannot rotate in one piece — almost always the MLP down-projection — including Qwen2.5-7B/72B, Qwen3-14B/32B, Gemma-3-27B, Falcon3-7B, Granite-3.1-8B and DeepSeek-V2-Lite. Every one has a full-width Hadamard of the same kind. Whether it matters is readable from the block-rotated input's crest factor before running any benchmark: on Qwen2.5-7B (crest 4.76) the fix lowers TriviaQA loss from 0.038 to 0.018, while on Qwen2.5-0.5B, whose block-rotated input is already near Gaussian (crest 4.1), it changes little.",
       },
       {
         type: "table",
-        headers: ["Perplexity, relative to intact", "Settings", "Induction", "Retrieval"],
+        headers: ["Model", "Width", "Full-width Hadamard", "Crest, block / full", "Deadzone energy %, block / full"],
         rows: [
-          ["1 to 1.2", "95", "0.999", "0.991"],
-          ["1.2 to 1.5", "22", "0.959", "0.554"],
-          ["1.5 to 2", "26", "0.929", "0.502"],
-          ["2 to 3", "17", "0.689", "0.246"],
-          ["3 to 5", "15", "0.377", "0.080"],
-          ["5 to 10", "19", "0.172", "0.019"],
-          ["above 10", "136", "0.000", "0.000"],
+          ["Qwen3-4B-Base", "9728", "H₇₆ ⊗ H₁₂₈", "**6.06** / 3.85", "**2.57** / 0.55"],
+          ["Qwen2.5-7B", "18944", "H₁₄₈ ⊗ H₁₂₈", "4.76 / 4.01", "1.22 / 0.62"],
+          ["Qwen3-32B", "25600", "H₂₀₀ ⊗ H₁₂₈", "4.48 / 4.08", "0.94 / 0.65"],
+          ["Qwen3-14B-Base", "17408", "H₆₈ ⊗ H₂₅₆", "4.37 / 3.96", "0.90 / 0.60"],
+          ["Falcon3-7B-Base", "23040", "H₁₈₀ ⊗ H₁₂₈", "4.21 / 4.08", "0.73 / 0.65"],
+          ["Qwen2.5-0.5B", "4864", "H₇₆ ⊗ H₆₄", "4.13 / 3.75", "0.74 / 0.51"],
+          ["granite-3.1-8b-base", "12800", "H₂₀₀ ⊗ H₆₄", "4.07 / 3.99", "0.66 / 0.61"],
         ],
       },
       {
         type: "callout",
-        text: "Pooled over all three deployable arms, all models, and every depth and bitwidth. Resampling models rather than settings gives non-overlapping 95% CIs for induction [0.946, 0.981] and retrieval [0.430, 0.720] — the gap is not a sampling artefact.",
+        text: "MLP down-projection inputs that fall back to block rotation (2048 WikiText-2 tokens, mean over layers). Qwen3-4B is the furthest from the full-rotation regime of the seven measured.",
       },
-      { type: "h2", text: "The repair: quantise in a rotated frame" },
+      { type: "h2", text: "Other checks" },
       {
-        type: "p",
-        text: "If the damage is a coordinate-aligned sign pattern, rotating before quantising should spread it across coordinates and wash it out. At matched average bitwidth it does — far better than protecting the most loss-sensitive directions (Fisher-weighted protection), which optimizes exactly the wrong thing for these probes.",
-      },
-      {
-        type: "table",
-        headers: ["Precision", "Average bits", "Perplexity", "Induction", "Retrieval"],
-        rows: [
-          ["Uniform", "3.00", "1,310.6", "0.001", "0.000"],
-          ["Uniform", "4.00", "55.1", "0.681", "0.272"],
-          ["Uniform", "8.00", "22.0", "1.000", "0.986"],
-          ["Protected, Fisher", "3.00", "324.3", "0.007", "0.000"],
-          ["Protected, Fisher", "6.00", "31.1", "0.916", "0.559"],
-          ["Rotated", "3.00", "**33.1**", "**0.980**", "**0.694**"],
-          ["Rotated", "4.00", "23.5", "0.997", "0.949"],
+        type: "list",
+        items: [
+          "**Standard benchmarks.** With the perplexity-picked ratio, Llama-3.2-3B and Gemma-2-2B keep in-context recall within 0.02 of full precision. At equal perplexity, dropping rotation costs recall on Qwen3-1.7B and Gemma-2-2B while their commonsense averages barely move.",
+          "**Random-token probes miss the fix.** The full-width rotation is level with the block rotation on random-token retrieval, but a probe with common words in a natural “key: value,” format picks up its gain (+0.096) — the difference is token type and format, not distance or number of pairs.",
+          "**4-bit weights.** Adding GPTQ INT4 weights in the rotated basis (W4A4) leaves every conclusion in place, and adds retrieval and closed-book damage that perplexity barely shows.",
+          "**A learned rotation trades the two measures.** A SpinQuant-style rotation trained on next-token loss lowers perplexity but also lowers retrieval — the paper's mismatch, produced by the optimiser itself.",
+          "**What didn't work.** Steering the retrieval heads, keeping them at eight bits, correcting the error's gain, protecting loss-sensitive directions, and an attention-margin model all failed success criteria fixed in advance.",
         ],
       },
+      { type: "h2", text: "Practical advice" },
       {
-        type: "callout",
-        text: "Full-precision perplexity is 21.6. At three average bits, rotation reaches induction 0.980 where uniform quantisation manages 0.001 — a 979-point recovery at the same bit budget.",
-      },
-      { type: "h2", text: "Standard benchmarks don't see it" },
-      {
-        type: "p",
-        text: "Running the same deployed quantisers against a standard benchmark battery (LAMBADA, HellaSwag, ARC-Challenge, PIQA, WinoGrande) shows only mild, roughly uniform degradation — none of these benchmarks isolate the induction/retrieval split the probes find, which is exactly why perplexity and benchmark accuracy both understate the damage.",
-      },
-      {
-        type: "figure",
-        src: quantisationBenchmarkBattery,
-        alt: "Grouped bar chart of accuracy on LAMBADA, HellaSwag, ARC-Challenge, PIQA and WinoGrande for baseline, GPTQ W4A16, AWQ W4A16, SmoothQuant W4A16, GPTQ W4A4 and SmoothQuant W8A8, on pythia-1.4b",
-        caption:
-          "Only GPTQ at W4A4 shows a visible drop (LAMBADA collapses to 0.03), and even that looks like ordinary degradation — nothing here signals a targeted capability split the way the probes do.",
-      },
-      { type: "h2", text: "External validation and a deployable fix" },
-      {
-        type: "p",
-        text: "The measurements above use one diagnostic quantiser as both subject and instrument. Testing GPTQ, AWQ and SmoothQuant directly on pythia-1.4b and Qwen3-8B-Base shows the same split reappears once a method quantises activations and not only weights — even though none of these methods were designed to produce it.",
-      },
-      {
-        type: "table",
-        headers: ["Model", "Arm", "Bits", "Perplexity", "Induction", "Retrieval"],
-        rows: [
-          ["pythia-1.4b", "GPTQ, weights only", "W4A16", "20.1", "0.948", "0.273"],
-          ["pythia-1.4b", "AWQ, weights + activations", "W4A4", "174.2", "0.158", "0.008"],
-          ["Qwen3-8B-Base", "GPTQ, weights only", "W4A16", "20.3", "0.972", "0.477"],
-          ["Qwen3-8B-Base", "AWQ, weights + activations", "W4A4", "47.4", "0.840", "0.090"],
+        type: "list",
+        items: [
+          "After rotation, check the crest factor of every quantised input. If it is well above the Gaussian value for its width (about 4), the input is not fully rotated.",
+          "If a library cannot rotate a width in one piece, look for a Kronecker-product Hadamard ($H_m \\otimes H_{2^k}$, with $H_m$ from a Paley construction) before falling back to blocks.",
+          "Don't use stochastic rounding for activations, and tune the clipping ratio rather than leaving α = 1 — after a full rotation, perplexity is a sound way to choose it.",
+          "Report a closed-book QA score next to perplexity: its relative change is at least as large as perplexity's and up to twice as large.",
+          "Don't compare rotations with random-token retrieval probes alone.",
         ],
-      },
-      {
-        type: "callout",
-        text: "Full precision: pythia-1.4b scores 19.7 perplexity / 0.955 induction / 0.281 retrieval; Qwen3-8B-Base scores 19.9 / 0.973 / 0.480. GPTQ at W4A16 (weight-only) leaves both probes intact; AWQ at W4A4 quantises activations and the split reappears — pythia-1.4b keeps 16.5% of its induction but only 2.8% of its retrieval.",
-      },
-      {
-        type: "p",
-        text: "The diagnostic repair uses a dense random-orthogonal rotation, which is not deployable — applying and inverting it around every quantised tensor adds a transform a bit budget doesn't count. Swapping in QuaRot's construction (a random sign diagonal pushed through a Walsh-Hadamard transform) matches the dense rotation everywhere and exceeds it in harder regimes, while costing a measured latency overhead per block rather than an estimated one.",
-      },
-      { type: "h2", text: "It holds at scale, and under instruction tuning" },
-      {
-        type: "p",
-        text: "Repeating the single-block sweep on Qwen2.5-32B (more than double the size of the next-largest model tested) and on Qwen3-8B's instruction-tuned counterpart shows the same pattern, with the collapse point shifted rather than erased: Qwen2.5-32B keeps near-intact induction (0.983) at three bits, where the four-model set had already collapsed, and only breaks down at two bits.",
-      },
-      {
-        type: "figure",
-        src: quantisationNewModelsScale,
-        alt: "Two line charts of induction retained versus perplexity for Qwen2.5-32B and Qwen3-8B-instruct, comparing uniform and rotated quantisation across five bitwidths, log-x axis",
-        caption:
-          "Uniform (blue) versus rotated (orange) quantisation on two models not used to tune the original probes. The mechanism is not specific to the scale first measured — only the bitwidth at which it takes effect shifts.",
-      },
-      { type: "h2", text: "Statistical robustness" },
-      {
-        type: "p",
-        text: "Every headline comparison in the paper is re-run as a cluster bootstrap over models (4,000 resamples) rather than trusting a single point estimate.",
-      },
-      {
-        type: "figure",
-        src: quantisationBootstrapCis,
-        alt: "Six-panel forest plot of 95% bootstrap confidence intervals over models for probe accuracy at 3 bits, error concentration, structure premium, allocation ratio, induction versus bits, and the rotated-basis restore, all on log or linear axes",
-        caption:
-          "95% CIs, cluster bootstrap over models, 4,000 resamples, for every headline table in the paper — probes at 3 bits, error concentration, the structure premium over matched noise, sensitivity-based allocation, induction versus bitwidth, and how much the rotated basis restores.",
       },
       { type: "h2", text: "Limitations" },
       {
         type: "list",
         items: [
-          "Most measurements perturb a single block to isolate mechanism; the end-to-end counterpart shows the same repair ordering but over a narrower usable range.",
-          "The weight/activation comparisons in the external-validation section are not matched-budget — the claim rests on each deployed quantiser crossing the activation-quantisation boundary, not on bit-for-bit parity.",
-          "The measured Hadamard-rotation latency times a dense $d \\times d$ matmul, not QuaRot's fused $O(n \\log n)$ kernel, which a production deployment would use and which would cost less.",
+          "Part II covers five models up to 8B, with natural-task evaluation on four of them (up to 4B); the full-width fix is tested downstream on Qwen3-4B, Qwen2.5-7B and Qwen2.5-0.5B only.",
+          "The crest factor is a warning sign, not a validated predictor: a Gaussian-like crest factor did not rule out a retrieval gap on Llama-3.2-3B or Gemma-2-2B, and it does not predict which models show the benchmark gap.",
+          "Activations use per-token RTN with no integer kernels, and all latency figures use plain PyTorch matmuls rather than fused kernels.",
         ],
       },
     ],
     publication:
-      "Anish Sathyanarayanan. *Perplexity Cost Understates What Activation Quantisation Breaks.* Under review at ICLR 2027.",
-    bibtex: `@misc{sathyanarayanan2027perplexitycost,
-      title={Perplexity Cost Understates What Activation Quantisation Breaks},
-      author={Sathyanarayanan, Anish},
-      year={2027},
-      note={Under review at ICLR 2027},
+      "Anish Sathyanarayanan, Min Xu. *Perplexity Ranks Activation Quantisers but Understates What They Remove.* [arXiv:2609.23125](https://arxiv.org/abs/2609.23125), 2026. Accepted at the GSAI Workshop at NeurIPS 2026; under review at Transactions on Machine Learning Research (TMLR).",
+    bibtex: `@article{sathyanarayanan2026perplexity,
+      title={Perplexity Ranks Activation Quantisers but Understates What They Remove},
+      author={Sathyanarayanan, Anish and Xu, Min},
+      journal={arXiv preprint arXiv:2609.23125},
+      year={2026},
+      note={Accepted at the GSAI Workshop at NeurIPS 2026; under review at TMLR},
 }`,
-    contributors: "Anish Sathyanarayanan.",
+    contributors: "Anish Sathyanarayanan (BITS Pilani, Goa) and Min Xu (Carnegie Mellon University).",
   },
 };

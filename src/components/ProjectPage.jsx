@@ -2,6 +2,7 @@ import LayerPlayground from "./LayerPlayground";
 import Math from "./Math";
 import PatchingAudit from "./PatchingAudit";
 import PillRow from "./PillRow";
+import QuantiserPlayground from "./QuantiserPlayground";
 import Venue from "./Venue";
 import { renderAuthors, renderInline } from "./inline";
 
@@ -171,6 +172,8 @@ function Block({ block, index }) {
       return <LayerPlayground key={index} />;
     case "patching":
       return <PatchingAudit key={index} />;
+    case "quantiser":
+      return <QuantiserPlayground key={index} />;
     default:
       return null;
   }

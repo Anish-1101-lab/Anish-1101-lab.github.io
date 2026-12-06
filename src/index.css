@@ -69,6 +69,19 @@
   fill: #333;
 }
 
+/* SVG text in the quantisation deadzone explorer (QuantiserPlayground). */
+.quant-playground svg {
+  font-family: inherit;
+}
+.quant-playground .qp-lbl {
+  font-size: 10.5px;
+  fill: #777;
+}
+.quant-playground .qp-stat {
+  font-size: 12px;
+  font-weight: 700;
+}
+
 /* SVG text in the lrnnx layer playground (LayerPlayground). */
 .layer-playground svg {
   font-family: inherit;

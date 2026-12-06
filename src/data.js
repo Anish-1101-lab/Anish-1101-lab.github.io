@@ -12,7 +12,7 @@ import turbomlLogo from "./assets/logos/turboml.png";
 import uclLogo from "./assets/logos/ucl.svg";
 import lrnnxBlockDiagram from "./assets/lrnnx/ssm-block-diagram.png";
 import medullaArchitecture from "./assets/medulla/architecture.png";
-import quantisationPareto from "./assets/quantisation/pareto-real-quantizers.png";
+import quantisationPerplexityVsTriviaQA from "./assets/quantisation/perplexity-vs-triviaqa.png";
 import sahaboseLossLandscape from "./assets/sahabose/loss-landscape.gif";
 
 // Pixel waypoints below are read directly off each diagram's own pixels, so
@@ -47,7 +47,7 @@ const attribStages = {
 export const profile = {
   name: "Anish Sathyanarayanan",
   tagline: "Machine Learning Researcher — Interpretability, Optimization, Systems",
-  bio: "CS undergraduate at BITS Pilani, Goa (2024–2028), working across mechanistic interpretability, second-order optimization, and AI for scientific and HPC systems. Research stints at MIT CSAIL, Inria, and UCL.",
+  bio: "CS undergraduate at BITS Pilani, Goa (2024–2028), working across mechanistic interpretability, second-order optimization, and AI for scientific and HPC systems. Research stints at MIT CSAIL, CMU, Inria, and UCL.",
   email: "f20240559@goa.bits-pilani.ac.in",
   linkedin: "https://linkedin.com/in/anish-sathyanarayanan-53b69029b",
   github: "https://github.com/Anish-1101-lab",
@@ -56,6 +56,21 @@ export const profile = {
 };
 
 export const publications = [
+  {
+    title: "Perplexity Ranks Activation Quantisers but Understates What They Remove",
+    authors: "Anish Sathyanarayanan, [Min Xu](https://xulabs.github.io/) (CMU)",
+    accepted: true,
+    venue: "GSAI @ NeurIPS'26 · Under review @ [TMLR](https://jmlr.org/tmlr/)",
+    tag: "GSAI @ NeurIPS'26 · TMLR under review",
+    summary:
+      "Perplexity ranks 4-bit activation quantisers correctly but understates the damage, which lands on long-tail knowledge and in-context retrieval. The input's crest factor flags when the ranking breaks, and a full-width Hadamard fixes a block-rotation gap in 10 of 42 open models.",
+    slug: "perplexity-cost-quantisation",
+    image: { src: quantisationPerplexityVsTriviaQA },
+    links: [
+      { label: "project page", href: "#/project/perplexity-cost-quantisation" },
+      { label: "arXiv", href: "https://arxiv.org/abs/2609.23125" },
+    ],
+  },
   {
     title: "Bypassing the Rationale: Causal Auditing of Implicit Reasoning in Language Models",
     authors: "Anish Sathyanarayanan*, Aditya Nagarsekar*, Aarush Rathore*",
@@ -168,23 +183,6 @@ export const publications = [
     ],
   },
   {
-    title: "Perplexity Cost Understates What Activation Quantisation Breaks",
-    authors: "Anish Sathyanarayanan",
-    venue: "Under review @ ICLR'27",
-    tag: "ICLR'27 · under review",
-    summary:
-      "A quantiser's perplexity cost hides which capabilities survive it: induction and retrieval fail at different bitwidths, the damage follows the sign pattern of the error rather than its size, and quantising in a rotated frame removes it.",
-    slug: "perplexity-cost-quantisation",
-    image: { src: quantisationPareto },
-    links: [
-      { label: "project page", href: "#/project/perplexity-cost-quantisation" },
-      {
-        label: "paper",
-        href: "https://drive.google.com/file/d/1mnzDg9Im5STuhsdPM3JTW1I8JC8UqF7l/view?usp=sharing",
-      },
-    ],
-  },
-  {
     title:
       "BioVibe: Programming a Biological Cell, DNA-Programmable Microcomputers and Cell-as-Computer Abstractions",
     authors:
@@ -204,6 +202,10 @@ export const publications = [
 ];
 
 export const news = [
+  {
+    date: "Oct 2026",
+    text: "Selected and funded by Google DeepMind for the [Google DeepMind APAC Research Symposium 2026](https://rsvp.withgoogle.com/events/gdmrs26)!",
+  },
   {
     date: "Sep 2026",
     text: "Selected for the [Agyeya Research Fellowship](https://agyeya.com/#fall-2026) (Fall 2026), sponsored by Google and Adaptation.",
