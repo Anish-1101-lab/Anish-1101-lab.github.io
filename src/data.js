@@ -58,7 +58,7 @@ export const profile = {
 export const publications = [
   {
     title: "Perplexity Ranks Activation Quantisers but Understates What They Remove",
-    authors: "Anish Sathyanarayanan, [Min Xu](https://xulabs.github.io/) (CMU)",
+    authors: "Anish Sathyanarayanan, [Min Xu](https://xulabs.github.io/)",
     accepted: true,
     venue: "GSAI @ NeurIPS'26 · Under review @ [TMLR](https://jmlr.org/tmlr/)",
     tag: "GSAI @ NeurIPS'26 · TMLR under review",
@@ -69,6 +69,30 @@ export const publications = [
     links: [
       { label: "project page", href: "#/project/perplexity-cost-quantisation" },
       { label: "arXiv", href: "https://arxiv.org/abs/2609.23125" },
+    ],
+  },
+  {
+    title: "One Score Is Not Enough: Task-Resolved Data Attribution for Object Detectors",
+    authors: [
+      { name: "Anish Sathyanarayanan" },
+      { name: "Louis Bonneau de Beaufort", href: "https://scholar.google.com/citations?hl=en&user=pJSwVEoAAAAJ" },
+      { name: "Jose Oramas", href: "https://scholar.google.com/citations?user=FurBYlUAAAAJ&hl=en" },
+      { name: "Luis Galárraga", href: "https://luisgalarraga.de" },
+    ],
+    accepted: true,
+    venue: "[Deployable AI (DAI) Workshop](https://dai-workshop.github.io/) @ [AAAI 2027](https://aaai.org/conference/aaai/aaai-27/)",
+    tag: "DAI @ AAAI'27",
+    summary:
+      "Decomposing entangled multi-task gradients into distinct task trajectories with overcomplete SAEs, validated across 1,517 leave-one-out retraining runs.",
+    slug: "one-score-not-enough",
+    stages: attribStages,
+    links: [
+      { label: "project page", href: "#/project/one-score-not-enough" },
+      { label: "workshop", href: "https://dai-workshop.github.io/" },
+      {
+        label: "paper",
+        href: "papers/one-score-not-enough-dai-aaai27.pdf",
+      },
     ],
   },
   {
@@ -118,29 +142,6 @@ export const publications = [
         href: "https://drive.google.com/file/d/15R_Wu-JmOTsWpT_shy2XdQ_SwhuAUEl9/view?usp=sharing",
       },
       { label: "code", href: "https://github.com/SforAiDl/lrnnx" },
-    ],
-  },
-  {
-    title: "One Score Is Not Enough: Task Entanglement in Multi-Task Data Attribution",
-    authors: [
-      { name: "Anish Sathyanarayanan" },
-      { name: "Louis Bonneau de Beaufort", href: "https://scholar.google.com/citations?hl=en&user=pJSwVEoAAAAJ" },
-      { name: "Jose Oramas", href: "https://scholar.google.com/citations?user=FurBYlUAAAAJ&hl=en" },
-      { name: "Luis Galárraga", href: "https://luisgalarraga.de" },
-    ],
-    venue: "Under review @ ATTRIB Workshop, NeurIPS 2026",
-    tag: "NeurIPS 2026 Workshop · under review",
-    summary:
-      "Decomposing entangled multi-task gradients into distinct task trajectories with overcomplete SAEs, validated across 1,517 leave-one-out retraining runs.",
-    slug: "one-score-not-enough",
-    stages: attribStages,
-    links: [
-      { label: "project page", href: "#/project/one-score-not-enough" },
-      { label: "workshop", href: "https://attrib-workshop.cc/" },
-      {
-        label: "paper",
-        href: "https://drive.google.com/file/d/15mL_n0Jzbhj4FVXETTWkd9MatsfhX1YK/view?usp=sharing",
-      },
     ],
   },
   {
@@ -203,6 +204,10 @@ export const publications = [
 
 export const news = [
   {
+    date: "Dec 2026",
+    text: "“[One Score Is Not Enough: Task-Resolved Data Attribution for Object Detectors](#/project/one-score-not-enough)”, my work from [Inria](https://www.inria.fr/en) with [Dr. Luis Galárraga](https://luisgalarraga.de), accepted at the [Deployable AI (DAI) Workshop](https://dai-workshop.github.io/) @ AAAI 2027!",
+  },
+  {
     date: "Oct 2026",
     text: "Selected and funded by Google DeepMind for the [Google DeepMind APAC Research Symposium 2026](https://rsvp.withgoogle.com/events/gdmrs26)!",
   },
@@ -228,7 +233,7 @@ export const news = [
   },
   {
     date: "May 2026",
-    text: "“[One Score Is Not Enough: Task Entanglement in Multi-Task Data Attribution](#/project/one-score-not-enough)” submitted — under review at the [ATTRIB Workshop](https://attrib-workshop.cc/), NeurIPS 2026.",
+    text: "“[One Score Is Not Enough](#/project/one-score-not-enough)” submitted to the [ATTRIB Workshop](https://attrib-workshop.cc/), NeurIPS 2026.",
   },
   {
     date: "May 2026",
@@ -332,7 +337,7 @@ export const experience = [
       { label: "project page", href: "#/project/one-score-not-enough" },
       {
         label: "paper",
-        href: "https://drive.google.com/file/d/15mL_n0Jzbhj4FVXETTWkd9MatsfhX1YK/view?usp=sharing",
+        href: "papers/one-score-not-enough-dai-aaai27.pdf",
       },
     ],
   },

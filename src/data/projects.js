@@ -451,7 +451,7 @@ logits = model(input_ids)`,
   },
 
   "one-score-not-enough": {
-    title: "One Score Is Not Enough: Task Entanglement in Multi-Task Data Attribution",
+    title: "One Score Is Not Enough: Task-Resolved Data Attribution for Object Detectors",
     authors: [
       { name: "Anish Sathyanarayanan", sup: 1 },
       {
@@ -467,8 +467,9 @@ logits = model(input_ids)`,
       { name: "Luis Galárraga", href: "https://luisgalarraga.de", sup: 4 },
     ],
     affiliations:
-      "¹ Birla Institute of Technology and Science, Pilani · ² IRISA, Université Bretagne Sud · ³ Interuniversity Microelectronics Centre (imec) · ⁴ Inria",
-    venue: "Under review @ ATTRIB Workshop, NeurIPS 2026",
+      "¹ Birla Institute of Technology and Science, Pilani · ² IRISA, Université Bretagne Sud · ³ Universiteit Antwerpen · ⁴ Inria",
+    accepted: true,
+    venue: "[Deployable AI (DAI) Workshop](https://dai-workshop.github.io/) @ [AAAI 2027](https://aaai.org/conference/aaai/aaai-27/)",
     summary:
       "In multi-task object detectors, a single attribution score can hide which task a training example actually supports — two methods recover the per-task signal, and which one wins depends on the detector's routing topology.",
     teaser: {
@@ -476,10 +477,10 @@ logits = model(input_ids)`,
       alt: "LTTA schematic: shared-backbone gradients are encoded into a sparse dictionary, atoms receive a task-preference score, and a soft mask produces separate classification and box attribution scores",
     },
     links: [
-      { label: "workshop", href: "https://attrib-workshop.cc/" },
+      { label: "workshop", href: "https://dai-workshop.github.io/" },
       {
         label: "paper",
-        href: "https://drive.google.com/file/d/15mL_n0Jzbhj4FVXETTWkd9MatsfhX1YK/view?usp=sharing",
+        href: "papers/one-score-not-enough-dai-aaai27.pdf",
       },
     ],
     body: [
@@ -643,12 +644,12 @@ logits = model(input_ids)`,
       },
     ],
     publication:
-      "Anish Sathyanarayanan, Louis Bonneau de Beaufort, Jose Oramas, Luis Galárraga. *One Score Is Not Enough: Task Entanglement in Multi-Task Data Attribution.* Under review at the [3rd Workshop on Attributing Model Behavior at Scale](https://attrib-workshop.cc/), NeurIPS 2026.",
-    bibtex: `@misc{sathyanarayanan2026onescore,
-      title={One Score Is Not Enough: Task Entanglement in Multi-Task Data Attribution},
+      "Anish Sathyanarayanan, Louis Bonneau de Beaufort, Jose Oramas, Luis Galárraga. *One Score Is Not Enough: Task-Resolved Data Attribution for Object Detectors.* Deployable AI (DAI) Workshop at [AAAI 2027](https://aaai.org/conference/aaai/aaai-27/).",
+    bibtex: `@inproceedings{sathyanarayanan2027onescore,
+      title={One Score Is Not Enough: Task-Resolved Data Attribution for Object Detectors},
       author={Sathyanarayanan, Anish and Bonneau de Beaufort, Louis and Oramas, Jose and Gal\\'{a}rraga, Luis},
-      year={2026},
-      note={Under review at the 3rd Workshop on Attributing Model Behavior at Scale (ATTRIB), NeurIPS 2026},
+      booktitle={Deployable AI (DAI) Workshop at the AAAI Conference on Artificial Intelligence},
+      year={2027},
 }`,
     contributors: [
       { name: "Anish Sathyanarayanan", sup: 1 },
@@ -665,7 +666,7 @@ logits = model(input_ids)`,
       { name: "Luis Galárraga", href: "https://luisgalarraga.de", sup: 4 },
     ],
     contributorsNote:
-      "¹ Birla Institute of Technology and Science, Pilani · ² IRISA, Université Bretagne Sud · ³ Interuniversity Microelectronics Centre (imec) · ⁴ Inria",
+      "¹ Birla Institute of Technology and Science, Pilani · ² IRISA, Université Bretagne Sud · ³ Universiteit Antwerpen · ⁴ Inria",
   },
 
   medulla: {
