@@ -12,6 +12,7 @@ import turbomlLogo from "./assets/logos/turboml.png";
 import uclLogo from "./assets/logos/ucl.svg";
 import lrnnxBlockDiagram from "./assets/lrnnx/ssm-block-diagram.png";
 import medullaArchitecture from "./assets/medulla/architecture.png";
+import pscVramHitRate from "./assets/psc/vram-hit-rate.png";
 import quantisationPerplexityVsTriviaQA from "./assets/quantisation/perplexity-vs-triviaqa.png";
 import sahaboseLossLandscape from "./assets/sahabose/loss-landscape.gif";
 
@@ -93,6 +94,27 @@ export const publications = [
         label: "paper",
         href: "papers/one-score-not-enough-dai-aaai27.pdf",
       },
+    ],
+  },
+  {
+    title: "PSC: Phase-Conditioned Multi-tiered Storage Controller for AI/ML Workloads",
+    authors: [
+      { name: "Anish Sathyanarayanan", sup: 1, star: true },
+      { name: "Arnav Gupta", sup: 1, star: true },
+      { name: "Arnab K. Paul", sup: 1 },
+      { name: "Venkata Ravichandra Mynidi", sup: 2 },
+      { name: "Aisha Tanvir", sup: 2 },
+    ],
+    affiliations: "¹ DaSH Lab, BITS Pilani Goa · ² Marvell Technology · * undergraduate student authors",
+    accepted: true,
+    venue: "Paper & Poster @ [HiPC 2026](https://hipc.org/) Student Research Symposium",
+    tag: "HiPC 2026 SRS",
+    summary:
+      "An LSTM detects the current I/O phase and a phase-conditioned MLP jointly decides tier placement and prefetching across GPU VRAM, DRAM, NVMe, and HDD. On a real four-tier node it beats a Harmonia re-implementation on VRAM hit rate on 4 of 5 workloads, and two runtime guards cut harmful prefetches by 81–99% without retraining.",
+    image: { src: pscVramHitRate },
+    links: [
+      { label: "paper", href: "papers/psc-hipc26-srs.pdf" },
+      { label: "poster", href: "papers/psc-hipc26-srs-poster.pdf" },
     ],
   },
   {
@@ -203,6 +225,10 @@ export const publications = [
 ];
 
 export const news = [
+  {
+    date: "Dec 2026",
+    text: "Presenting “PSC: Phase-Conditioned Multi-tiered Storage Controller for AI/ML Workloads”, my work with [Marvell](https://www.marvell.com/) and [DaSH Lab](https://www.dashlab.in/), as a paper and poster at the [HiPC 2026](https://hipc.org/) Student Research Symposium!",
+  },
   {
     date: "Dec 2026",
     text: "“[One Score Is Not Enough: Task-Resolved Data Attribution for Object Detectors](#/project/one-score-not-enough)”, my work from [Inria](https://www.inria.fr/en) with [Dr. Luis Galárraga](https://luisgalarraga.de), accepted at the [Deployable AI (DAI) Workshop](https://dai-workshop.github.io/) @ AAAI 2027!",
@@ -412,6 +438,11 @@ export const experience = [
     note: "Predictive Storage Caching and Tiered Data Migration",
     bullets: [
       "Developed an LSTM phase-classifier and MLP policy for storage tiering decisions, calibrated on MLPerf traces.",
+      "Published as a paper and poster at the HiPC 2026 Student Research Symposium.",
+    ],
+    links: [
+      { label: "paper", href: "papers/psc-hipc26-srs.pdf" },
+      { label: "poster", href: "papers/psc-hipc26-srs-poster.pdf" },
     ],
   },
   {
